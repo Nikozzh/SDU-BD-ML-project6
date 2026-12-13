@@ -1,0 +1,14 @@
+{
+  "reviews": 17158550.0,
+  "first": "1997-08-24 02:46:15",
+  "last": "2023-09-12 22:13:12.711000",
+  "share_verified": 0.7941889029084626,
+  "share_with_helpful_votes": 0.24948069621267532,
+  "mean_rating": 4.245977078482739,
+  "users": 6503429,
+  "items": 747764,
+  "reviews_per_user_mean": 2.6383850734743164,
+  "reviews_per_item_mean": 22.946477765712178,
+  "top1pct_users_review_share": 0.17375238583679856,
+  "top1pct_items_review_share": 0.42553817193177745
+}

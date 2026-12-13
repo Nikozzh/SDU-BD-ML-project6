@@ -1,0 +1,95 @@
+{"t": "2026-12-11T16:27:01", "host": "p6-ingest-1-node", "machine": "", "suite": "postgres_server", "version": "18.7 (Debian 18.7-1.pgdg13+2)", "pghost": "p6-postgres", "shared_buffers": "128MB", "work_mem": "4MB", "max_parallel_workers_per_gather": "2"}
+{"t": "2026-12-11T16:27:20", "host": "p6-ingest-1-node", "machine": "", "suite": "postgres_load", "rows": 1000000, "loaded": 1000719, "meta_rows": 10954065, "load_s": 17.51, "analyze_s": 1.58, "table_bytes": 320913408, "parquet_bytes": 113798304}
+{"t": "2026-12-11T16:27:20", "host": "p6-ingest-1-node", "machine": "", "suite": "postgres", "engine": "postgres", "query": "q1", "rows": 1000000, "variant": "noindex", "rep": 0, "rows_out": 1, "status": "ok", "seconds": 0.1878}
+{"t": "2026-12-11T16:27:20", "host": "p6-ingest-1-node", "machine": "", "suite": "postgres", "engine": "postgres", "query": "q1", "rows": 1000000, "variant": "noindex", "rep": 1, "rows_out": 1, "status": "ok", "seconds": 0.0796}
+{"t": "2026-12-11T16:27:20", "host": "p6-ingest-1-node", "machine": "", "suite": "postgres", "engine": "postgres", "query": "q1", "rows": 1000000, "variant": "noindex", "rep": 2, "rows_out": 1, "status": "ok", "seconds": 0.0791}
+{"t": "2026-12-11T16:27:20", "host": "p6-ingest-1-node", "machine": "", "suite": "postgres", "engine": "postgres", "query": "q2", "rows": 1000000, "variant": "noindex", "rep": 0, "rows_out": 116, "status": "ok", "seconds": 0.1202}
+{"t": "2026-12-11T16:27:21", "host": "p6-ingest-1-node", "machine": "", "suite": "postgres", "engine": "postgres", "query": "q2", "rows": 1000000, "variant": "noindex", "rep": 1, "rows_out": 116, "status": "ok", "seconds": 0.1233}
+{"t": "2026-12-11T16:27:21", "host": "p6-ingest-1-node", "machine": "", "suite": "postgres", "engine": "postgres", "query": "q2", "rows": 1000000, "variant": "noindex", "rep": 2, "rows_out": 116, "status": "ok", "seconds": 0.1167}
+{"t": "2026-12-11T16:27:22", "host": "p6-ingest-1-node", "machine": "", "suite": "postgres", "engine": "postgres", "query": "q3", "rows": 1000000, "variant": "noindex", "rep": 0, "rows_out": 100, "status": "ok", "seconds": 0.9546}
+{"t": "2026-12-11T16:27:23", "host": "p6-ingest-1-node", "machine": "", "suite": "postgres", "engine": "postgres", "query": "q3", "rows": 1000000, "variant": "noindex", "rep": 1, "rows_out": 100, "status": "ok", "seconds": 0.8367}
+{"t": "2026-12-11T16:27:23", "host": "p6-ingest-1-node", "machine": "", "suite": "postgres", "engine": "postgres", "query": "q3", "rows": 1000000, "variant": "noindex", "rep": 2, "rows_out": 100, "status": "ok", "seconds": 0.7111}
+{"t": "2026-12-11T16:27:24", "host": "p6-ingest-1-node", "machine": "", "suite": "postgres", "engine": "postgres", "query": "q4", "rows": 1000000, "variant": "noindex", "rep": 0, "rows_out": 24, "status": "ok", "seconds": 1.0336}
+{"t": "2026-12-11T16:27:25", "host": "p6-ingest-1-node", "machine": "", "suite": "postgres", "engine": "postgres", "query": "q4", "rows": 1000000, "variant": "noindex", "rep": 1, "rows_out": 24, "status": "ok", "seconds": 1.0598}
+{"t": "2026-12-11T16:27:26", "host": "p6-ingest-1-node", "machine": "", "suite": "postgres", "engine": "postgres", "query": "q4", "rows": 1000000, "variant": "noindex", "rep": 2, "rows_out": 24, "status": "ok", "seconds": 1.0113}
+{"t": "2026-12-11T16:27:27", "host": "p6-ingest-1-node", "machine": "", "suite": "postgres", "engine": "postgres", "query": "q5", "rows": 1000000, "variant": "noindex", "rep": 0, "rows_out": 5, "status": "ok", "seconds": 0.5824}
+{"t": "2026-12-11T16:27:27", "host": "p6-ingest-1-node", "machine": "", "suite": "postgres", "engine": "postgres", "query": "q5", "rows": 1000000, "variant": "noindex", "rep": 1, "rows_out": 5, "status": "ok", "seconds": 0.5512}
+{"t": "2026-12-11T16:27:28", "host": "p6-ingest-1-node", "machine": "", "suite": "postgres", "engine": "postgres", "query": "q5", "rows": 1000000, "variant": "noindex", "rep": 2, "rows_out": 5, "status": "ok", "seconds": 0.5645}
+{"t": "2026-12-11T16:27:34", "host": "p6-ingest-1-node", "machine": "", "suite": "postgres", "engine": "postgres", "query": "q6", "rows": 1000000, "variant": "noindex", "rep": 0, "rows_out": 20, "status": "ok", "seconds": 5.7805}
+{"t": "2026-12-11T16:27:36", "host": "p6-ingest-1-node", "machine": "", "suite": "postgres", "engine": "postgres", "query": "q6", "rows": 1000000, "variant": "noindex", "rep": 1, "rows_out": 20, "status": "ok", "seconds": 2.1219}
+{"t": "2026-12-11T16:27:38", "host": "p6-ingest-1-node", "machine": "", "suite": "postgres", "engine": "postgres", "query": "q6", "rows": 1000000, "variant": "noindex", "rep": 2, "rows_out": 20, "status": "ok", "seconds": 2.2381}
+{"t": "2026-12-11T16:27:46", "host": "p6-ingest-1-node", "machine": "", "suite": "postgres_index", "rows": 1000000, "seconds": 8.18, "table_bytes": 400580608}
+{"t": "2026-12-11T16:27:47", "host": "p6-ingest-1-node", "machine": "", "suite": "postgres", "engine": "postgres", "query": "q1", "rows": 1000000, "variant": "indexed", "rep": 0, "rows_out": 1, "status": "ok", "seconds": 0.1464}
+{"t": "2026-12-11T16:27:47", "host": "p6-ingest-1-node", "machine": "", "suite": "postgres", "engine": "postgres", "query": "q1", "rows": 1000000, "variant": "indexed", "rep": 1, "rows_out": 1, "status": "ok", "seconds": 0.0955}
+{"t": "2026-12-11T16:27:47", "host": "p6-ingest-1-node", "machine": "", "suite": "postgres", "engine": "postgres", "query": "q1", "rows": 1000000, "variant": "indexed", "rep": 2, "rows_out": 1, "status": "ok", "seconds": 0.0863}
+{"t": "2026-12-11T16:27:47", "host": "p6-ingest-1-node", "machine": "", "suite": "postgres", "engine": "postgres", "query": "q2", "rows": 1000000, "variant": "indexed", "rep": 0, "rows_out": 116, "status": "ok", "seconds": 0.1138}
+{"t": "2026-12-11T16:27:47", "host": "p6-ingest-1-node", "machine": "", "suite": "postgres", "engine": "postgres", "query": "q2", "rows": 1000000, "variant": "indexed", "rep": 1, "rows_out": 116, "status": "ok", "seconds": 0.1344}
+{"t": "2026-12-11T16:27:47", "host": "p6-ingest-1-node", "machine": "", "suite": "postgres", "engine": "postgres", "query": "q2", "rows": 1000000, "variant": "indexed", "rep": 2, "rows_out": 116, "status": "ok", "seconds": 0.1329}
+{"t": "2026-12-11T16:27:48", "host": "p6-ingest-1-node", "machine": "", "suite": "postgres", "engine": "postgres", "query": "q3", "rows": 1000000, "variant": "indexed", "rep": 0, "rows_out": 100, "status": "ok", "seconds": 0.8324}
+{"t": "2026-12-11T16:27:49", "host": "p6-ingest-1-node", "machine": "", "suite": "postgres", "engine": "postgres", "query": "q3", "rows": 1000000, "variant": "indexed", "rep": 1, "rows_out": 100, "status": "ok", "seconds": 0.8057}
+{"t": "2026-12-11T16:27:49", "host": "p6-ingest-1-node", "machine": "", "suite": "postgres", "engine": "postgres", "query": "q3", "rows": 1000000, "variant": "indexed", "rep": 2, "rows_out": 100, "status": "ok", "seconds": 0.7775}
+{"t": "2026-12-11T16:27:51", "host": "p6-ingest-1-node", "machine": "", "suite": "postgres", "engine": "postgres", "query": "q4", "rows": 1000000, "variant": "indexed", "rep": 0, "rows_out": 24, "status": "ok", "seconds": 1.1875}
+{"t": "2026-12-11T16:27:52", "host": "p6-ingest-1-node", "machine": "", "suite": "postgres", "engine": "postgres", "query": "q4", "rows": 1000000, "variant": "indexed", "rep": 1, "rows_out": 24, "status": "ok", "seconds": 1.132}
+{"t": "2026-12-11T16:27:53", "host": "p6-ingest-1-node", "machine": "", "suite": "postgres", "engine": "postgres", "query": "q4", "rows": 1000000, "variant": "indexed", "rep": 2, "rows_out": 24, "status": "ok", "seconds": 1.1498}
+{"t": "2026-12-11T16:27:54", "host": "p6-ingest-1-node", "machine": "", "suite": "postgres", "engine": "postgres", "query": "q5", "rows": 1000000, "variant": "indexed", "rep": 0, "rows_out": 5, "status": "ok", "seconds": 0.5897}
+{"t": "2026-12-11T16:27:54", "host": "p6-ingest-1-node", "machine": "", "suite": "postgres", "engine": "postgres", "query": "q5", "rows": 1000000, "variant": "indexed", "rep": 1, "rows_out": 5, "status": "ok", "seconds": 0.5797}
+{"t": "2026-12-11T16:27:55", "host": "p6-ingest-1-node", "machine": "", "suite": "postgres", "engine": "postgres", "query": "q5", "rows": 1000000, "variant": "indexed", "rep": 2, "rows_out": 5, "status": "ok", "seconds": 0.5265}
+{"t": "2026-12-11T16:27:57", "host": "p6-ingest-1-node", "machine": "", "suite": "postgres", "engine": "postgres", "query": "q6", "rows": 1000000, "variant": "indexed", "rep": 0, "rows_out": 20, "status": "ok", "seconds": 2.2176}
+{"t": "2026-12-11T16:27:59", "host": "p6-ingest-1-node", "machine": "", "suite": "postgres", "engine": "postgres", "query": "q6", "rows": 1000000, "variant": "indexed", "rep": 1, "rows_out": 20, "status": "ok", "seconds": 2.1207}
+{"t": "2026-12-11T16:28:01", "host": "p6-ingest-1-node", "machine": "", "suite": "postgres", "engine": "postgres", "query": "q6", "rows": 1000000, "variant": "indexed", "rep": 2, "rows_out": 20, "status": "ok", "seconds": 2.4066}
+{"t": "2026-12-11T16:28:26", "host": "p6-ingest-1-node", "machine": "", "suite": "postgres_load", "rows": 3000000, "loaded": 3000331, "meta_rows": 10954065, "load_s": 22.21, "analyze_s": 2.59, "table_bytes": 960282624, "parquet_bytes": 342628369}
+{"t": "2026-12-11T16:28:28", "host": "p6-ingest-1-node", "machine": "", "suite": "postgres", "engine": "postgres", "query": "q1", "rows": 3000000, "variant": "noindex", "rep": 0, "rows_out": 1, "status": "ok", "seconds": 1.5321}
+{"t": "2026-12-11T16:28:28", "host": "p6-ingest-1-node", "machine": "", "suite": "postgres", "engine": "postgres", "query": "q1", "rows": 3000000, "variant": "noindex", "rep": 1, "rows_out": 1, "status": "ok", "seconds": 0.1966}
+{"t": "2026-12-11T16:28:28", "host": "p6-ingest-1-node", "machine": "", "suite": "postgres", "engine": "postgres", "query": "q1", "rows": 3000000, "variant": "noindex", "rep": 2, "rows_out": 1, "status": "ok", "seconds": 0.2193}
+{"t": "2026-12-11T16:28:29", "host": "p6-ingest-1-node", "machine": "", "suite": "postgres", "engine": "postgres", "query": "q2", "rows": 3000000, "variant": "noindex", "rep": 0, "rows_out": 118, "status": "ok", "seconds": 0.334}
+{"t": "2026-12-11T16:28:29", "host": "p6-ingest-1-node", "machine": "", "suite": "postgres", "engine": "postgres", "query": "q2", "rows": 3000000, "variant": "noindex", "rep": 1, "rows_out": 118, "status": "ok", "seconds": 0.3191}
+{"t": "2026-12-11T16:28:29", "host": "p6-ingest-1-node", "machine": "", "suite": "postgres", "engine": "postgres", "query": "q2", "rows": 3000000, "variant": "noindex", "rep": 2, "rows_out": 118, "status": "ok", "seconds": 0.3289}
+{"t": "2026-12-11T16:28:32", "host": "p6-ingest-1-node", "machine": "", "suite": "postgres", "engine": "postgres", "query": "q3", "rows": 3000000, "variant": "noindex", "rep": 0, "rows_out": 100, "status": "ok", "seconds": 2.7371}
+{"t": "2026-12-11T16:28:34", "host": "p6-ingest-1-node", "machine": "", "suite": "postgres", "engine": "postgres", "query": "q3", "rows": 3000000, "variant": "noindex", "rep": 1, "rows_out": 100, "status": "ok", "seconds": 2.3412}
+{"t": "2026-12-11T16:28:37", "host": "p6-ingest-1-node", "machine": "", "suite": "postgres", "engine": "postgres", "query": "q3", "rows": 3000000, "variant": "noindex", "rep": 2, "rows_out": 100, "status": "ok", "seconds": 2.3134}
+{"t": "2026-12-11T16:28:42", "host": "p6-ingest-1-node", "machine": "", "suite": "postgres", "engine": "postgres", "query": "q4", "rows": 3000000, "variant": "noindex", "rep": 0, "rows_out": 24, "status": "ok", "seconds": 5.5334}
+{"t": "2026-12-11T16:28:48", "host": "p6-ingest-1-node", "machine": "", "suite": "postgres", "engine": "postgres", "query": "q4", "rows": 3000000, "variant": "noindex", "rep": 1, "rows_out": 24, "status": "ok", "seconds": 5.6536}
+{"t": "2026-12-11T16:28:54", "host": "p6-ingest-1-node", "machine": "", "suite": "postgres", "engine": "postgres", "query": "q4", "rows": 3000000, "variant": "noindex", "rep": 2, "rows_out": 24, "status": "ok", "seconds": 6.4945}
+{"t": "2026-12-11T16:28:56", "host": "p6-ingest-1-node", "machine": "", "suite": "postgres", "engine": "postgres", "query": "q5", "rows": 3000000, "variant": "noindex", "rep": 0, "rows_out": 5, "status": "ok", "seconds": 1.8267}
+{"t": "2026-12-11T16:28:58", "host": "p6-ingest-1-node", "machine": "", "suite": "postgres", "engine": "postgres", "query": "q5", "rows": 3000000, "variant": "noindex", "rep": 1, "rows_out": 5, "status": "ok", "seconds": 2.1445}
+{"t": "2026-12-11T16:29:00", "host": "p6-ingest-1-node", "machine": "", "suite": "postgres", "engine": "postgres", "query": "q5", "rows": 3000000, "variant": "noindex", "rep": 2, "rows_out": 5, "status": "ok", "seconds": 1.6795}
+{"t": "2026-12-11T16:29:09", "host": "p6-ingest-1-node", "machine": "", "suite": "postgres", "engine": "postgres", "query": "q6", "rows": 3000000, "variant": "noindex", "rep": 0, "rows_out": 20, "status": "ok", "seconds": 9.0566}
+{"t": "2026-12-11T16:29:14", "host": "p6-ingest-1-node", "machine": "", "suite": "postgres", "engine": "postgres", "query": "q6", "rows": 3000000, "variant": "noindex", "rep": 1, "rows_out": 20, "status": "ok", "seconds": 4.4664}
+{"t": "2026-12-11T16:29:17", "host": "p6-ingest-1-node", "machine": "", "suite": "postgres", "engine": "postgres", "query": "q6", "rows": 3000000, "variant": "noindex", "rep": 2, "rows_out": 20, "status": "ok", "seconds": 3.6716}
+{"t": "2026-12-11T16:29:30", "host": "p6-ingest-1-node", "machine": "", "suite": "postgres_index", "rows": 3000000, "seconds": 12.82, "table_bytes": 1191067648}
+{"t": "2026-12-11T16:29:30", "host": "p6-ingest-1-node", "machine": "", "suite": "postgres", "engine": "postgres", "query": "q1", "rows": 3000000, "variant": "indexed", "rep": 0, "rows_out": 1, "status": "ok", "seconds": 0.316}
+{"t": "2026-12-11T16:29:31", "host": "p6-ingest-1-node", "machine": "", "suite": "postgres", "engine": "postgres", "query": "q1", "rows": 3000000, "variant": "indexed", "rep": 1, "rows_out": 1, "status": "ok", "seconds": 0.2675}
+{"t": "2026-12-11T16:29:31", "host": "p6-ingest-1-node", "machine": "", "suite": "postgres", "engine": "postgres", "query": "q1", "rows": 3000000, "variant": "indexed", "rep": 2, "rows_out": 1, "status": "ok", "seconds": 0.2456}
+{"t": "2026-12-11T16:29:31", "host": "p6-ingest-1-node", "machine": "", "suite": "postgres", "engine": "postgres", "query": "q2", "rows": 3000000, "variant": "indexed", "rep": 0, "rows_out": 118, "status": "ok", "seconds": 0.4107}
+{"t": "2026-12-11T16:29:32", "host": "p6-ingest-1-node", "machine": "", "suite": "postgres", "engine": "postgres", "query": "q2", "rows": 3000000, "variant": "indexed", "rep": 1, "rows_out": 118, "status": "ok", "seconds": 0.4036}
+{"t": "2026-12-11T16:29:32", "host": "p6-ingest-1-node", "machine": "", "suite": "postgres", "engine": "postgres", "query": "q2", "rows": 3000000, "variant": "indexed", "rep": 2, "rows_out": 118, "status": "ok", "seconds": 0.3647}
+{"t": "2026-12-11T16:29:35", "host": "p6-ingest-1-node", "machine": "", "suite": "postgres", "engine": "postgres", "query": "q3", "rows": 3000000, "variant": "indexed", "rep": 0, "rows_out": 100, "status": "ok", "seconds": 2.9056}
+{"t": "2026-12-11T16:29:38", "host": "p6-ingest-1-node", "machine": "", "suite": "postgres", "engine": "postgres", "query": "q3", "rows": 3000000, "variant": "indexed", "rep": 1, "rows_out": 100, "status": "ok", "seconds": 2.735}
+{"t": "2026-12-11T16:29:41", "host": "p6-ingest-1-node", "machine": "", "suite": "postgres", "engine": "postgres", "query": "q3", "rows": 3000000, "variant": "indexed", "rep": 2, "rows_out": 100, "status": "ok", "seconds": 2.86}
+{"t": "2026-12-11T16:29:48", "host": "p6-ingest-1-node", "machine": "", "suite": "postgres", "engine": "postgres", "query": "q4", "rows": 3000000, "variant": "indexed", "rep": 0, "rows_out": 24, "status": "ok", "seconds": 6.9088}
+{"t": "2026-12-11T16:29:54", "host": "p6-ingest-1-node", "machine": "", "suite": "postgres", "engine": "postgres", "query": "q4", "rows": 3000000, "variant": "indexed", "rep": 1, "rows_out": 24, "status": "ok", "seconds": 6.8771}
+{"t": "2026-12-11T16:30:01", "host": "p6-ingest-1-node", "machine": "", "suite": "postgres", "engine": "postgres", "query": "q4", "rows": 3000000, "variant": "indexed", "rep": 2, "rows_out": 24, "status": "ok", "seconds": 6.801}
+{"t": "2026-12-11T16:30:03", "host": "p6-ingest-1-node", "machine": "", "suite": "postgres", "engine": "postgres", "query": "q5", "rows": 3000000, "variant": "indexed", "rep": 0, "rows_out": 5, "status": "ok", "seconds": 1.7405}
+{"t": "2026-12-11T16:30:05", "host": "p6-ingest-1-node", "machine": "", "suite": "postgres", "engine": "postgres", "query": "q5", "rows": 3000000, "variant": "indexed", "rep": 1, "rows_out": 5, "status": "ok", "seconds": 1.9594}
+{"t": "2026-12-11T16:30:07", "host": "p6-ingest-1-node", "machine": "", "suite": "postgres", "engine": "postgres", "query": "q5", "rows": 3000000, "variant": "indexed", "rep": 2, "rows_out": 5, "status": "ok", "seconds": 1.9051}
+{"t": "2026-12-11T16:30:10", "host": "p6-ingest-1-node", "machine": "", "suite": "postgres", "engine": "postgres", "query": "q6", "rows": 3000000, "variant": "indexed", "rep": 0, "rows_out": 20, "status": "ok", "seconds": 3.5706}
+{"t": "2026-12-11T16:30:14", "host": "p6-ingest-1-node", "machine": "", "suite": "postgres", "engine": "postgres", "query": "q6", "rows": 3000000, "variant": "indexed", "rep": 1, "rows_out": 20, "status": "ok", "seconds": 3.6783}
+{"t": "2026-12-11T16:30:18", "host": "p6-ingest-1-node", "machine": "", "suite": "postgres", "engine": "postgres", "query": "q6", "rows": 3000000, "variant": "indexed", "rep": 2, "rows_out": 20, "status": "ok", "seconds": 3.5629}
+Traceback (most recent call last):
+  File "<frozen runpy>", line 203, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/work/p6/abdml-project6-cluster/code/cluster/pg_bench.py", line 146, in <module>
+    main()
+    ~~~~^^
+  File "/work/p6/abdml-project6-cluster/code/cluster/pg_bench.py", line 100, in main
+    loaded = copy_parquet(cur, t, d / "reviews.parquet", REVIEW_COLS)
+  File "/work/p6/abdml-project6-cluster/code/cluster/pg_bench.py", line 63, in copy_parquet
+    with cur.copy(f"COPY {table} ({', '.join(columns)}) FROM STDIN (FORMAT csv)") as copy:
+         ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.14/contextlib.py", line 148, in __exit__
+    next(self.gen)
+    ~~~~^^^^^^^^^^
+  File "/opt/conda/lib/python3.14/site-packages/psycopg/cursor.py", line 329, in copy
+    raise ex.with_traceback(None)
+psycopg.errors.CharacterNotInRepertoire: invalid byte sequence for encoding "UTF8": 0x00
+CONTEXT:  COPY reviews_n10000000, line 2881412

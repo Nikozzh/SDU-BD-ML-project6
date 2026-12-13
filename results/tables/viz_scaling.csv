@@ -1,0 +1,26 @@
+backend,points,build_s,html_mb,webgl,render_status,render_ms
+plotly_svg,1000,0.0219,4.832,"ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",ok,719.1
+plotly_webgl,1000,0.0244,4.832,"ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",ok,808.9
+bokeh_canvas,1000,0.0311,1.412,"ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",ok,200.1
+bokeh_webgl,1000,0.0298,1.686,"ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",ok,283.0
+hv_datashader,1000,0.0779,2.891,"ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",ok,336.6
+plotly_svg,10000,0.0267,4.904,"ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",ok,888.8
+plotly_webgl,10000,0.0283,4.904,"ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",ok,830.4
+bokeh_canvas,10000,0.0317,1.456,"ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",ok,221.0
+bokeh_webgl,10000,0.0311,1.73,"ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",ok,419.6
+hv_datashader,10000,0.0778,2.895,"ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",ok,353.2
+plotly_svg,100000,0.0297,5.627,"ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",ok,2346.7
+plotly_webgl,100000,0.0308,5.627,"ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",ok,931.0
+bokeh_canvas,100000,0.0465,1.895,"ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",ok,435.2
+bokeh_webgl,100000,0.0421,2.169,"ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",ok,1787.3
+hv_datashader,100000,0.0833,2.904,"ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",ok,352.4
+plotly_svg,300000,0.0382,7.233,"ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",ok,5962.5
+plotly_webgl,300000,0.0385,7.233,"ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",ok,1058.1
+bokeh_canvas,300000,0.0712,2.871,"ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",ok,820.6
+bokeh_webgl,300000,0.0673,3.145,"ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",ok,4653.0
+hv_datashader,300000,0.0816,2.912,"ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",ok,353.5
+plotly_svg,1000000,0.0982,15.519,"ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",ok,18971.3
+plotly_webgl,1000000,0.0951,15.519,"ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",ok,1980.9
+bokeh_canvas,1000000,0.1644,6.283,"ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",ok,2318.5
+bokeh_webgl,1000000,0.163,6.558,"ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",ok,14302.1
+hv_datashader,1000000,0.0952,2.923,"ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",ok,351.2

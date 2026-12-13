@@ -1,0 +1,260 @@
+[
+ {
+  "scale": "n100000",
+  "rows": 99482,
+  "source": "csv",
+  "median_s": 0.049245,
+  "repeats": 3
+ },
+ {
+  "scale": "n100000",
+  "rows": 99482,
+  "source": "parquet",
+  "median_s": 0.004987,
+  "repeats": 15
+ },
+ {
+  "scale": "n100000",
+  "rows": 99482,
+  "source": "parquet_part",
+  "median_s": 0.004199,
+  "repeats": 15
+ },
+ {
+  "scale": "n100000",
+  "rows": 99482,
+  "source": "cube_file",
+  "median_s": 0.001908,
+  "repeats": 15
+ },
+ {
+  "scale": "n100000",
+  "rows": 99482,
+  "source": "cube_memory",
+  "median_s": 0.001474,
+  "repeats": 15
+ },
+ {
+  "scale": "n100000",
+  "rows": 99482,
+  "source": "_cube_build",
+  "median_s": 0.207,
+  "cube_rows": 2555,
+  "repeats": 1
+ },
+ {
+  "scale": "n300000",
+  "rows": 298813,
+  "source": "csv",
+  "median_s": 0.079075,
+  "repeats": 3
+ },
+ {
+  "scale": "n300000",
+  "rows": 298813,
+  "source": "parquet",
+  "median_s": 0.005908,
+  "repeats": 15
+ },
+ {
+  "scale": "n300000",
+  "rows": 298813,
+  "source": "parquet_part",
+  "median_s": 0.005409,
+  "repeats": 15
+ },
+ {
+  "scale": "n300000",
+  "rows": 298813,
+  "source": "cube_file",
+  "median_s": 0.001743,
+  "repeats": 15
+ },
+ {
+  "scale": "n300000",
+  "rows": 298813,
+  "source": "cube_memory",
+  "median_s": 0.001471,
+  "repeats": 15
+ },
+ {
+  "scale": "n300000",
+  "rows": 298813,
+  "source": "_cube_build",
+  "median_s": 0.5561,
+  "cube_rows": 2768,
+  "repeats": 1
+ },
+ {
+  "scale": "n1000000",
+  "rows": 998127,
+  "source": "csv",
+  "median_s": 0.106047,
+  "repeats": 3
+ },
+ {
+  "scale": "n1000000",
+  "rows": 998127,
+  "source": "parquet",
+  "median_s": 0.008916,
+  "repeats": 15
+ },
+ {
+  "scale": "n1000000",
+  "rows": 998127,
+  "source": "parquet_part",
+  "median_s": 0.008095,
+  "repeats": 15
+ },
+ {
+  "scale": "n1000000",
+  "rows": 998127,
+  "source": "cube_file",
+  "median_s": 0.001726,
+  "repeats": 15
+ },
+ {
+  "scale": "n1000000",
+  "rows": 998127,
+  "source": "cube_memory",
+  "median_s": 0.00136,
+  "repeats": 15
+ },
+ {
+  "scale": "n1000000",
+  "rows": 998127,
+  "source": "_cube_build",
+  "median_s": 2.0114,
+  "cube_rows": 2903,
+  "repeats": 1
+ },
+ {
+  "scale": "n3000000",
+  "rows": 2997351,
+  "source": "csv",
+  "median_s": 0.209359,
+  "repeats": 3
+ },
+ {
+  "scale": "n3000000",
+  "rows": 2997351,
+  "source": "parquet",
+  "median_s": 0.016492,
+  "repeats": 15
+ },
+ {
+  "scale": "n3000000",
+  "rows": 2997351,
+  "source": "parquet_part",
+  "median_s": 0.011994,
+  "repeats": 15
+ },
+ {
+  "scale": "n3000000",
+  "rows": 2997351,
+  "source": "cube_file",
+  "median_s": 0.001748,
+  "repeats": 15
+ },
+ {
+  "scale": "n3000000",
+  "rows": 2997351,
+  "source": "cube_memory",
+  "median_s": 0.001414,
+  "repeats": 15
+ },
+ {
+  "scale": "n3000000",
+  "rows": 2997351,
+  "source": "_cube_build",
+  "median_s": 5.3876,
+  "cube_rows": 2983,
+  "repeats": 1
+ },
+ {
+  "scale": "n10000000",
+  "rows": 9995288,
+  "source": "csv",
+  "median_s": 0.595361,
+  "repeats": 3
+ },
+ {
+  "scale": "n10000000",
+  "rows": 9995288,
+  "source": "parquet",
+  "median_s": 0.042604,
+  "repeats": 15
+ },
+ {
+  "scale": "n10000000",
+  "rows": 9995288,
+  "source": "parquet_part",
+  "median_s": 0.02855,
+  "repeats": 15
+ },
+ {
+  "scale": "n10000000",
+  "rows": 9995288,
+  "source": "cube_file",
+  "median_s": 0.001858,
+  "repeats": 15
+ },
+ {
+  "scale": "n10000000",
+  "rows": 9995288,
+  "source": "cube_memory",
+  "median_s": 0.001372,
+  "repeats": 15
+ },
+ {
+  "scale": "n10000000",
+  "rows": 9995288,
+  "source": "_cube_build",
+  "median_s": 6.4755,
+  "cube_rows": 3024,
+  "repeats": 1
+ },
+ {
+  "scale": "n17158550",
+  "rows": 17158550,
+  "source": "csv",
+  "median_s": 1.140956,
+  "repeats": 3
+ },
+ {
+  "scale": "n17158550",
+  "rows": 17158550,
+  "source": "parquet",
+  "median_s": 0.085004,
+  "repeats": 15
+ },
+ {
+  "scale": "n17158550",
+  "rows": 17158550,
+  "source": "parquet_part",
+  "median_s": 0.052395,
+  "repeats": 15
+ },
+ {
+  "scale": "n17158550",
+  "rows": 17158550,
+  "source": "cube_file",
+  "median_s": 0.002675,
+  "repeats": 15
+ },
+ {
+  "scale": "n17158550",
+  "rows": 17158550,
+  "source": "cube_memory",
+  "median_s": 0.002148,
+  "repeats": 15
+ },
+ {
+  "scale": "n17158550",
+  "rows": 17158550,
+  "source": "_cube_build",
+  "median_s": 1.1621,
+  "cube_rows": 3043,
+  "repeats": 1
+ }
+]

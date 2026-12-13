@@ -1,0 +1,437 @@
+% ============================================================================
+% Project 6 - Exploring Data Processing at Scale     (ABDML, SDU, E26)
+% Red [TODO ...] marks: things only you can fill in. Search for "TODO" before submitting.
+% All numbers come from results/ of the code (results/tables/*.csv, results/*.json).
+% Full-width figures (figure*) are defined early on purpose: IEEEtran places a figure* at the
+% top of a LATER page, so defining one where it is discussed can push it past the references.
+% ============================================================================
+\documentclass[conference]{IEEEtran}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\usepackage{cite}
+
+\newcommand{\todo}[1]{{\color{red}[TODO: #1]}}
+
+\begin{document}
+
+\title{Scaling Out or Scaling Smart? Data Processing, Storage and Learning from One Machine to a Cluster on up to 132 Million Amazon Reviews}
+
+\author{\IEEEauthorblockN{Zuhao Zhang}
+\IEEEauthorblockA{\textit{M.Sc. Software Engineering} \\
+\textit{University of Southern Denmark (SDU)}\\
+S{\o}nderborg, Denmark \\
+zuzha23@student.sdu.dk}}
+
+\maketitle
+
+% ----------------------------------------------------------------------------
+\begin{abstract}
+Data sets that fit on a disk but strain a laptop's memory are the everyday reality of data analysis, yet the choice between engines, storage formats, training strategies and clusters is often made by habit. I study it in two stages on the Amazon Reviews 2023 data set. On one machine with 24\,GB of memory and 17.2 million reviews, I measure five engines (pandas, Polars, DuckDB, Dask and PySpark) on six queries at six data sizes, four storage layouts, six optimisation strategies, three visualisation libraries and three ways of training a sentiment classifier. Polars and DuckDB answer every query in at most 1.7\,s, six to twelve times faster than pandas; Parquet makes scans 6--14$\times$ faster than CSV; and lazy evaluation and pre-aggregation give speed-ups of up to 73$\times$ and 40$\times$, while local Spark pays a fixed overhead and in-memory scikit-learn runs out of memory. I then repeat the analysis on a Spark cluster of one to four 16-core nodes on SDU's UCloud with 132 million reviews, against DuckDB and Polars on one node of the same hardware and against a PostgreSQL server. Spark scales well, 3.2--3.9$\times$ faster from one to four nodes on the heavy queries and nearly constant in time when data and nodes double together, yet one node running DuckDB is still up to 2.3$\times$ faster than four Spark nodes on all but one of the heavy queries and eight to nine times cheaper in node-seconds. Distribution pays off for learning: logistic regression on 122 million reviews trains in 142\,s on four nodes against 815\,s on one, and k-means segments 13.5 million users in 30\,s. Forcing a broadcast join made joins two to three times slower, and a PostgreSQL server was 16 to 90 times slower than DuckDB on Parquet on 33 million reviews, before counting the time to load it, with or without indexes. Distribution should be the last step, after format, engine and algorithm.
+\end{abstract}
+
+\begin{IEEEkeywords}
+big data, data processing engines, columnar storage, Apache Spark, cluster computing, cloud database, out-of-core learning, benchmarking
+\end{IEEEkeywords}
+
+% ----------------------------------------------------------------------------
+\section{Introduction}
+
+Most data analysis does not happen on clusters. Analysts, small teams and students typically work with data sets of tens of millions of records: too large to handle casually in memory, but far smaller than the petabyte workloads that distributed systems were designed for. The default tool in this setting, pandas, evaluates eagerly, runs on a single core and keeps everything in memory. A range of alternatives promises more: columnar, multi-threaded engines such as Polars and DuckDB, parallel and out-of-core dataframes such as Dask, and distributed engines such as Apache Spark. Beyond the engine, the storage format and the way data is accessed can matter just as much.
+
+The lectures on MapReduce and Spark motivate distributed, in-memory processing for data that outgrows one machine. This project asks how much of that reasoning applies first on \emph{one} machine and then on a small cluster, in the spirit of McSherry et al.~\cite{mcsherry2015cost}, who showed that scalable systems often fail to beat a well-written single-threaded program. I study the question along six research questions:
+
+\begin{itemize}
+  \item \textbf{RQ1:} How do the runtime and memory of five engines scale from 0.1 to 17 million rows?
+  \item \textbf{RQ2:} How much do the storage layout and the access strategy matter?
+  \item \textbf{RQ3:} Which optimisation strategies pay off, and by how much?
+  \item \textbf{RQ4:} How do interactive visualisation libraries cope as the number of plotted points grows?
+  \item \textbf{RQ5:} How does training a text classifier scale in memory, streamed, and on Spark?
+  \item \textbf{RQ6:} When does scaling out to a Spark cluster pay off against one node of the same hardware, and how does a cloud database compare?
+\end{itemize}
+
+My contributions are a reproducible benchmark that verifies every engine's answers before timing them, measurements on a real 17-million-row data set, a fair comparison of a Spark cluster with single-node engines on identical cloud hardware and 132 million reviews, and three observations that are easy to miss in practice: pandas silently changes text data when reading CSV, Spark's optimiser can return an unconverged model without any warning, and caching in Spark trades memory for time rather than coming for free.
+
+% ----------------------------------------------------------------------------
+\section{Related Work}
+
+\textbf{Distributed processing.} MapReduce~\cite{dean2004mapreduce} made fault-tolerant batch processing on commodity clusters practical, but writes intermediate results to disk between stages. Spark's resilient distributed datasets~\cite{zaharia2012rdd} keep data in memory across operations, which makes iterative workloads such as machine learning much faster~\cite{zaharia2016spark}; MLlib builds machine-learning pipelines on top of this engine~\cite{meng2016mllib}.
+
+\textbf{Single-node engines.} pandas~\cite{mckinney2010pandas} is the standard Python dataframe library and evaluates every operation eagerly in memory. Dask~\cite{rocklin2015dask} splits a dataframe into pandas partitions and executes a task graph over them in parallel, also out of core. DuckDB~\cite{raasveldt2019duckdb} is an embedded analytical database with a vectorised execution engine that can spill to disk. Polars~\cite{polars} is a dataframe library written in Rust whose lazy API builds a query plan and optimises it before execution.
+
+\textbf{Columnar storage.} Column-oriented storage reads only the attributes a query touches and compresses well because values of one type are stored together~\cite{abadi2008column}. Google's Dremel~\cite{melnik2010dremel} introduced the nested columnar format on which Apache Parquet~\cite{parquet} is based.
+
+\textbf{Methodology and learning at scale.} McSherry et al.~\cite{mcsherry2015cost} argue that scalable systems must be compared against a competent single-threaded baseline; I apply the same idea to dataframes and machine learning. For text, feature hashing~\cite{weinberger2009hashing} produces fixed-size features without a vocabulary pass. Batch optimisers such as L-BFGS~\cite{liu1989lbfgs} need few but expensive passes over all data, whereas stochastic gradient descent~\cite{bottou2010sgd} processes data in small pieces, which makes it suitable for data that does not fit in memory. I use scikit-learn~\cite{pedregosa2011sklearn} and Spark MLlib, including its k-means~\cite{lloyd1982kmeans}, whose number of clusters I choose by the silhouette coefficient~\cite{rousseeuw1987silhouettes}. PostgreSQL~\cite{stonebraker1991postgres} represents the classic row-oriented relational database that a cloud database service typically offers. For visualisation, Datashader~\cite{datashader} rasterises large point sets on the server instead of sending every point to the browser.
+
+% ----------------------------------------------------------------------------
+\section{Data Set and Pipeline}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/eda_overview.pdf}
+  \caption{The Movies and TV category of Amazon Reviews 2023 (17.2M reviews after cleaning). (a) Reviews per year; (b) star-rating distribution and the sentiment label derived from it; (c) review length by rating; (d) concentration of activity: the most reviewed 1\% of items receive 43\% of all reviews.}
+  \label{fig:eda}
+\end{figure*}
+
+\subsection{Data}
+
+Amazon Reviews 2023~\cite{hou2024bridging}, published by the McAuley Lab, contains 571 million reviews in 33 product categories, written between May 1996 and September 2023, together with item metadata. I use one category, Movies and TV, which consists of 8.39\,GB of review data in JSON Lines format and 1.29\,GB of metadata on 748 thousand items. The category is large enough to stress a single machine, small enough to process within hours, and text-heavy, which suits both string-processing queries and the learning task.
+
+After cleaning, the data holds 17,158,550 reviews by 6.5 million users of 747,764 items, from August 1997 to September 2023. The mean rating is 4.25, 79\% of reviews are verified purchases and 25\% received at least one helpful vote. Fig.~\ref{fig:eda} shows four properties that matter for the experiments. Review volume peaked in 2016 with 3.5 million reviews and has fallen since (the 2023 data ends in September). Ratings are heavily skewed: 65\% of reviews give five stars and only 12.6\% give one or two. Negative reviews are longer: the median two-star review has 149 characters, the median five-star review 79. Finally, activity is concentrated: the 1\% most active users write 17\% of all reviews and the 1\% most reviewed items receive 43\%. This skew stresses exactly the operations that are hard to scale: group-bys with millions of distinct keys and joins on popular items.
+
+\subsection{Pipeline}
+
+The pipeline runs in stages: download, cleaning, subsetting, conversion to several storage layouts, a correctness check, the benchmarks, aggregation for dashboards, and the learning experiments. Every stage can be re-run independently, and the benchmark stages resume after an interruption.
+
+\textbf{Cleaning.} DuckDB reads the JSON Lines files as a stream, so the raw data never has to fit in memory. I keep reviews with a rating between one and five, a timestamp and the three identifiers; reduce the list of attached images to a count; convert the millisecond timestamp into a timestamp and a year; replace line breaks inside review texts with spaces so that every CSV record occupies one line; and remove duplicates on (user, item, timestamp). About 1\% of the 17.3 million reviews listed by the data set authors were dropped. Cleaning turns 8.39\,GB of JSON into 2.40\,GB of Parquet in three to four minutes.
+
+\textbf{Nested subsets.} To measure scaling, each review receives a hash value between 0 and $10^6$ computed from its identity, and a subset is defined as all reviews whose value lies below a threshold. Subsets are therefore reproducible and nested: every subset contains all smaller ones. I use sizes of 0.1, 0.3, 1, 3 and 10 million rows plus the full 17.2 million.
+
+\textbf{Storage layouts.} Every subset is written in four layouts: CSV, Parquet with zstd compression, Parquet with snappy compression, and zstd Parquet partitioned by year in a Hive-style directory layout.
+
+% ----------------------------------------------------------------------------
+\section{Methodology}
+
+\subsection{Engines and workload}
+
+\begin{table}[t]
+  \caption{Benchmark queries}
+  \label{tab:queries}
+  \centering
+  \footnotesize
+  \begin{tabular}{@{}l p{3.9cm} p{2.4cm}@{}}
+    \toprule
+    & Query & Stresses \\
+    \midrule
+    Q1 & Count and mean helpful votes of verified 5$\star$ reviews from 2020 with $\ge$5 votes & predicate push-down, partition pruning \\
+    Q2 & Per (year, rating): count, mean helpful votes, share verified & scan speed, projection \\
+    Q3 & 100 most active users with their mean rating & 6.5M-group hash aggregation \\
+    Q4 & Distinct users and items per year & exact count-distinct \\
+    Q5 & Per rating: mean text length, share containing ``great'' & string processing \\
+    Q6 & 20 stores with most reviews, mean rating and price & join + aggregation \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+I compare pandas 3.1, Polars 2.2, DuckDB 2.0, Dask 2026.11 and PySpark 4.3 on the six queries in Table~\ref{tab:queries}, which cover selective filtering, low- and high-cardinality aggregation, exact distinct counting, string processing and a join with the item metadata. Each engine is used the way an experienced user would use it: pandas reads only the columns a query needs, Polars uses lazy scans, DuckDB runs SQL directly over the files, Dask uses its default threaded scheduler, and Spark runs in local mode on all cores with the number of shuffle partitions set to twice the number of cores and a driver heap of 40\% of physical memory. The naive alternatives are measured separately as optimisation variants: pandas without column projection, pandas reading CSV in chunks, Polars reading eagerly, and Polars' streaming engine.
+
+Before anything is timed, every combination of engine, storage layout and variant must reproduce a reference answer to a relative tolerance of $10^{-9}$. This check caught a real discrepancy on the full data: by default, pandas (and Dask, which uses pandas' CSV parser) interprets review texts such as ``NA'' or ``null'' as missing values. On CSV this changed the mean review length in Q5; Polars, DuckDB and Spark were unaffected. I fixed it by treating only empty fields as missing. Parquet stores types and missing values explicitly, so the problem cannot occur there.
+
+\subsection{Measurement}
+
+Every measurement runs in a fresh process, so no engine benefits from caches left behind by an earlier run and a crash costs only one data point. The timed section covers everything from files on disk to the answer as a pandas DataFrame, i.e.\ reading, computing and materialising the result. Importing libraries and starting Spark's Java virtual machine are excluded and recorded separately. Peak memory is the resident memory of the whole process tree, including Spark's JVM, sampled every 10\,ms; a value must hold for two consecutive samples, which filters out sampling spikes. I report memory in GB of $2^{30}$ bytes.
+
+Failures are treated as results: a run whose process tree holds more than 80\% of physical memory for half a second is stopped and recorded as out of memory, and a run longer than 600\,s (3600\,s for training) is recorded as a timeout; larger sizes are then skipped for that configuration. The engine benchmark reports the median of three repetitions (1,434 runs, all of which completed), and the training benchmark runs each configuration once because of its duration. The operating system's page cache is warm after the first repetition, so the results describe repeated analysis rather than a cold first read.
+
+All experiments ran on an Intel Core i5-13400F (10 cores, 16 threads) with 31\,GB of memory, of which 24\,GB were assigned to an Ubuntu 24.04 virtual machine under WSL2 on Windows 11, with the data on an external USB SSD and Python 3.12.
+
+\subsection{Learning task}
+
+I train a binary sentiment classifier: reviews with four or five stars are positive, reviews with one or two stars negative, and three-star reviews are excluded. Since 86.5\% of the remaining reviews are positive, I report ROC AUC and balanced accuracy rather than plain accuracy. A fixed test set of 100,000 reviews is drawn from a reserved range of the hash values and is never part of any training set, so test AUC as a function of training size forms a clean learning curve. Training sets range from 92 thousand to 15.75 million reviews.
+
+The model is the same in every trainer: unigrams hashed into $2^{18}$ buckets~\cite{weinberger2009hashing}, TF-IDF weighting, L2 normalisation and L2-regularised logistic regression with $\lambda = 10^{-6}$. I train it three ways. The first uses scikit-learn in memory with the L-BFGS optimiser. The second uses scikit-learn out of core: it reads the training data in batches of 100,000 reviews, makes one pass to compute document frequencies and then two passes of averaged stochastic gradient descent~\cite{bottou2010sgd} with \texttt{partial\_fit}. The third is a Spark ML pipeline of RegexTokenizer, HashingTF, IDF, Normalizer and LogisticRegression with at most 100 iterations.
+
+To study caching, Spark also fits four models over a grid of regularisation strengths on the same featurised data, once recomputing the features for every fit and once with them persisted in memory (spilling to disk when needed). Spark's LogisticRegression already caches its input within a single fit, so this experiment isolates the reuse of data \emph{across} fits. The grid's test AUCs are recorded but not used to select a model, which would leak the test set.
+
+% ----------------------------------------------------------------------------
+\section{Results}
+
+\subsection{Engine scaling (RQ1)}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/engines_time.pdf}
+  \caption{Time to answer each query on zstd Parquet versus data size (log--log, median of three runs).}
+  \label{fig:time}
+\end{figure*}
+
+\begin{table}[t]
+  \caption{Time to answer (s) and peak memory (GB) on all 17.2M rows, Parquet}
+  \label{tab:full}
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{3.5pt}
+  \begin{tabular}{@{}lrrrrr@{}}
+    \toprule
+    & pandas & Polars & DuckDB & Dask & Spark \\
+    \midrule
+    Q1 & 0.21 / 0.9 & \textbf{0.03} / 0.2 & 0.05 / 0.2 & 0.30 / 1.0 & 1.69 / 0.8 \\
+    Q2 & 0.73 / 1.5 & 0.07 / 0.4 & \textbf{0.07} / 0.2 & 0.47 / 1.6 & 2.32 / 1.5 \\
+    Q3 & 9.61 / 3.1 & 1.04 / 2.0 & \textbf{0.81} / 2.1 & 6.66 / 4.3 & 5.70 / 4.6 \\
+    Q4 & 5.90 / 3.1 & 1.38 / 2.6 & \textbf{1.06} / 2.4 & 6.08 / 4.5 & 7.44 / 6.9 \\
+    Q5 & 9.88 / 9.4 & \textbf{1.54} / 1.7 & 1.67 / 3.2 & 4.08 / 8.2 & 9.35 / 4.1 \\
+    Q6 & 4.40 / 2.9 & \textbf{0.60} / 1.4 & 0.61 / 1.1 & 2.77 / 3.1 & 7.15 / 4.4 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+All engines completed every query at every size: 17.2 million rows in Parquet fit within 24\,GB for each of them. Table~\ref{tab:full} summarises the full data set. Polars and DuckDB are the fastest engines on every query, answering in 0.03 to 1.7\,s; DuckDB leads on the aggregation-heavy Q3 and Q4, Polars on the rest. pandas is six to twelve times slower than the fastest engine, Dask lies between pandas and the columnar engines, and Spark is the slowest on four of the six queries; it beats pandas and Dask on Q3 and pandas on Q5.
+
+Fig.~\ref{fig:time} shows how this picture develops with size. On small data, fixed costs dominate: at 0.1 million rows Spark needs 1.3 to 2.7\,s per query, whereas the other engines answer in 12 to 160\,ms. Spark's time hardly grows with the data, by a factor of 1.2 to 3.1 from 1 to 17 million rows, because it pays mostly for scheduling and coordination rather than for the data itself. For the other engines, 17 times more rows cost pandas 6 to 23 times more time, superlinear for the distinct counts of Q4; Dask 5 to 10 times; and Polars and DuckDB 2 to 16 times. The cheap filtering and aggregation queries Q1 and Q2 grow only about twofold for Polars and DuckDB, because they push filters into the Parquet reader and skip row groups using the file's statistics.
+
+Memory follows the same pattern (Table~\ref{tab:full}). pandas and Dask need the most on the text query Q5, 9.4 and 8.2\,GB, because they materialise the whole review text column as Python string objects; Polars needs 1.7\,GB for the same query. For the selective queries Q1 and Q2, Polars and DuckDB stay at 0.2 to 0.4\,GB. Spark's figures largely reflect its configured heap, which the JVM tends to grow into whether or not it needs the memory, so they are an upper bound rather than a requirement. Across all engines, the high-cardinality queries Q3 (6.5 million users) and Q4 are the most expensive, since they build hash tables with millions of entries.
+
+In short, for RQ1: up to 17 million rows a single machine handles every query, and the columnar, multi-threaded engines are roughly an order of magnitude faster than pandas, while local Spark is held back by fixed overhead.
+
+\subsection{Storage and access (RQ2)}
+
+% Full-width figures defined early (see header).
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/viz_scaling.pdf}
+  \caption{Scatter plot of review length versus helpful votes with $N$ points: render time in headless Chrome (median of three page loads), size of the self-contained HTML page, and Python build time.}
+  \label{fig:viz}
+\end{figure*}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/ml_scaling.pdf}
+  \caption{Sentiment classifier: training time, peak memory and test ROC AUC versus training-set size. Crosses mark runs that exceeded the memory limit (oom) or made the system unresponsive (timeout).}
+  \label{fig:ml}
+\end{figure*}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/storage_size.pdf}
+  \caption{Size on disk of the full data set in each layout.}
+  \label{fig:size}
+\end{figure}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/storage_time.pdf}
+  \caption{Time to answer Q1 (selective) and Q2 (full scan) on 17.2M rows by storage layout.}
+  \label{fig:storage}
+\end{figure}
+
+The full data set occupies 6.04\,GB as CSV, 3.83\,GB as snappy-compressed Parquet, 2.34\,GB as zstd-compressed Parquet and 2.28\,GB as year-partitioned Parquet (Fig.~\ref{fig:size}). zstd Parquet is thus 2.6 times smaller than CSV, and writing it took 38\,s against 181\,s for CSV.
+
+The format matters even more for speed (Fig.~\ref{fig:storage}). Reading Parquet instead of CSV speeds up the Q2 scan by a factor of 13 to 14 for Polars, DuckDB and Dask, 6.3 for pandas and 2.3 for Spark. A columnar file lets the engine read only the four columns Q2 needs, and its typed binary encoding needs no parsing~\cite{abadi2008column,melnik2010dremel}. Between the two compression codecs I see no consistent difference in speed (DuckDB's Q2 takes 0.069\,s on zstd and 0.063\,s on snappy), so zstd's 39\% smaller files make it the better default for this data.
+
+Partitioning by year has a mixed effect. Q1 touches only the year 2020, and engines that skip irrelevant partitions benefit: Polars by a factor of 1.9, DuckDB 1.6 and Spark 1.2. pandas and Dask, as used here, become slower (0.66 and 0.62 times the speed of a single file), because they read every partition and pay a per-file overhead. A storage layout only helps when the engine actually exploits it.
+
+Access strategy matters for memory rather than speed. Reading the CSV in chunks of 250,000 rows lets pandas answer Q1 with 0.15\,GB of memory instead of 0.85\,GB, at a cost of 8\% more time (4.8\,s against 4.4\,s). Polars' streaming engine processes the same CSV in 1.0\,s using 1.6\,GB. For RQ2, then, the storage format is the single most effective decision, and chunked or streamed access bounds memory at little cost.
+
+\subsection{Optimisation strategies (RQ3)}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/optim_speedup.pdf}
+  \caption{Speed-up of each optimisation on the full data set (log scale; values below 1$\times$ are slow-downs).}
+  \label{fig:optim}
+\end{figure}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/threads.pdf}
+  \caption{Effect of the number of threads on 17.2M rows (Parquet).}
+  \label{fig:threads}
+\end{figure}
+
+Fig.~\ref{fig:optim} collects the speed-ups of all optimisation strategies on the full data. \emph{Lazy evaluation} has the largest effect: Polars' lazy scans are 73 times faster than reading the file eagerly for Q1, 21 times for Q2 and 2.1 times for Q3, and Q1's memory falls from 6.7\,GB to 0.19\,GB. The query optimiser pushes the filter and the column selection into the Parquet reader, which can then skip entire row groups. \emph{Column projection} works the same way in pandas: reading only the required columns makes Q1 13 times and Q2 3.9 times faster, and without it pandas needs 9.1 to 9.8\,GB of memory on every query. Q3 gains least from both strategies (1.2 to 2.1 times) because its cost lies in the group-by rather than in reading. \emph{Partition pruning} helps or hurts depending on the engine, as discussed above.
+
+\emph{Parallelism} (Fig.~\ref{fig:threads}) helps less than one might expect. Going from 1 to 16 threads speeds up Polars by 3.5 to 4.0 times, DuckDB by 2.8 to 3.3, Spark by 1.4 to 3.2 and Dask by 2.0 to 2.1. The curves flatten after four to eight threads, as memory bandwidth becomes the limit, only 10 of the 16 threads are physical cores, and for Dask the pandas tasks contend for Python's global interpreter lock.
+
+\emph{Pre-aggregation and caching} decide whether a dashboard feels interactive. I reduce the data to a cube of month, rating and verification status with counts and sums (3,043 rows). One dashboard query then takes 2\,ms from the cube kept in memory, against 85\,ms on the raw Parquet file, 52\,ms on partitioned Parquet and 1.14\,s on CSV: a 40-fold speed-up over Parquet, which grows with the data. The answer to RQ3 is that the largest gains come from doing less work (lazy plans, projection, pruning and pre-aggregation), not from adding threads.
+
+\subsection{Interactive visualisation (RQ4)}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/dashboard_latency.pdf}
+  \caption{Latency of one dashboard query by data source and data size (DuckDB).}
+  \label{fig:latency}
+\end{figure}
+
+I built the same four-view dashboard in Plotly, Bokeh and HoloViews: monthly review volume per rating, monthly mean rating with a linked time axis, a heat map of the rating mix per year, and a scatter plot of review length against helpful votes, with a control that switches between all reviews and verified purchases. All three produce self-contained HTML files. Plotly needed 48 lines of code, expressed the linked axes through shared subplot axes and the control as a built-in drop-down menu. Bokeh needed 55 lines, because the control required a small JavaScript callback. HoloViews needed only 32: declaring the plots over a ``subset'' dimension produced the control automatically, and it integrates Datashader directly. \todo{add one sentence on which library you found easiest or most pleasant to use}.
+
+On the data side (Fig.~\ref{fig:latency}), a common threshold for interaction to feel instantaneous is 100\,ms. Querying the raw CSV crosses it already at 1 million rows (106\,ms); the raw Parquet file stays below it up to the full data (85\,ms) but grows linearly, whereas the pre-aggregated cube stays at about 2\,ms at every size. Dashboards over growing data therefore need aggregation, not just faster scans.
+
+On the rendering side (Fig.~\ref{fig:viz}), drawing one million points takes 19.0\,s with Plotly's SVG renderer, 14.3\,s with Bokeh's WebGL renderer, 2.3\,s with Bokeh's canvas, 2.0\,s with Plotly's WebGL renderer and 0.35\,s with HoloViews and Datashader. Datashader's time does not depend on the number of points at all, because the browser receives a fixed-size image rather than the points; its page is 2.9\,MB against 15.5\,MB for Plotly. One caveat applies: headless Chrome rendered WebGL in software (SwiftShader), which explains why Bokeh's WebGL backend was slower than its canvas backend here; with a graphics card the WebGL backends would be faster. For RQ4, beyond roughly $10^5$ points a dashboard should send pixels or aggregates to the browser, not points.
+
+\subsection{Learning at scale (RQ5)}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/ml_cache.pdf}
+  \caption{Spark: time for a four-model regularisation sweep with the featurised data recomputed for each fit or cached.}
+  \label{fig:cache}
+\end{figure}
+
+\begin{table}[t]
+  \caption{Spark convergence at 0.93M training reviews}
+  \label{tab:conv}
+  \centering
+  \footnotesize
+  \begin{tabular}{@{}lrr@{}}
+    \toprule
+    Configuration & Iterations & Test AUC \\
+    \midrule
+    scikit-learn, L-BFGS (converged) & 72 & 0.986 \\
+    Spark, 100 iterations (reported runs) & 100 (limit) & 0.966 \\
+    Spark, 300 iterations & 300 (limit) & 0.976 \\
+    Spark, 300 iterations, standardisation on & 300 (limit) & 0.925 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\textbf{Model quality.} The two scikit-learn trainers agree closely (Fig.~\ref{fig:ml}, right). With 92 thousand training reviews they reach a test AUC of 0.983; from about one million reviews onwards the AUC saturates at 0.986 to 0.987, with a balanced accuracy of 0.89 to 0.91. For this linear bag-of-words model, more than a million reviews hardly improves the result, which matters when deciding how much data is worth processing at all.
+
+\textbf{Memory.} In-memory scikit-learn grows linearly with the data (Fig.~\ref{fig:ml}, middle), from 1.5\,GB at 0.93 million reviews to 12.8\,GB at 9.3 million, and exceeded the 18.8\,GB limit on the full 15.75 million. The streamed learner needed 0.5\,GB at 92 thousand reviews and 2.0\,GB on the full data, and reached the same AUC of 0.986. This is the point at which the single-machine workflow breaks, together with the standard remedy.
+
+\textbf{Time.} Streaming costs time: the SGD learner is 1.6 to 2.2 times slower than in-memory L-BFGS at the same size, because it reads the data three times, and it took 617\,s on the full data. Spark used 3.8 to 10.1\,GB, mostly its heap, and was slower than scikit-learn up to 9.3 million reviews (230\,s against 175\,s). On the full data, Spark drove the virtual machine into swapping until the system became unresponsive; the timeout could not fire because the monitoring process itself was starved. I stopped the run after about nine hours and record it as a timeout. A process-level memory limit does not protect against a JVM and the operating system together exhausting the machine.
+
+\textbf{Convergence.} Every Spark fit stopped at its iteration limit, and its test AUC \emph{decreased} as the data grew, from 0.973 to 0.945, while scikit-learn's increased. Table~\ref{tab:conv} shows that this is a convergence problem rather than a modelling one: at 0.93 million reviews, 300 iterations raise Spark's AUC from 0.966 to 0.976, still below scikit-learn's 0.986 reached in 72 iterations. Enabling Spark's default feature standardisation lowers the AUC to 0.925, because the penalty then barely restrains rare words. Spark's optimiser works on internally standardised features, which makes this L2-regularised objective over 262 thousand sparse features poorly conditioned for it. Nothing in Spark's output signals the problem; only the comparison with an independent implementation revealed it. I therefore report Spark's runs with 100 iterations and treat its lower AUC as a finding rather than as a property of the model.
+
+\textbf{Caching.} Persisting the featurised data saves 10 to 25\% of the time of the four-model sweep (Fig.~\ref{fig:cache}), for example 221\,s instead of 295\,s at 2.8 million reviews. The gain is smaller than the ``in-memory'' intuition suggests, because each fit already caches its own input. At 9.3 million reviews the cached sweep ran out of JVM heap, as the cache competed with training for memory, while the uncached sweep finished in 777\,s. For RQ5, out-of-core learning removes the memory limit at a moderate cost in time, whereas local Spark adds memory pressure and tuning effort without a speed advantage at this scale.
+
+% ----------------------------------------------------------------------------
+\section{Scaling Out: Cluster and Cloud Database (RQ6)}
+\label{sec:cluster}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/cluster_ml.pdf}
+  \caption{Distributed learning on the cluster: fit time of the sentiment logistic regression (left) and of k-means on per-user features (right) versus data size, per cluster size.}
+  \label{fig:clusterml}
+\end{figure*}
+
+The single-machine results leave one question open: Spark ran in local mode, where it pays for coordination without gaining the resources of more machines. I therefore repeated the analysis on a real cluster, with more data, and compared it with the single-node engines on the same hardware.
+
+\subsection{Setup}
+
+\textbf{Platform.} I used the Spark Cluster application of SDU's UCloud~\cite{ucloud}, which starts a Spark 4.3 standalone cluster in which node~1 runs the master and every node a worker. All nodes were of type \texttt{cpu-amd-zen5} with 16 virtual cores (AMD EPYC 9535) and 48\,GB of memory, of which 44\,GB were usable inside the container. Each node ran one executor with 16 cores and a 28\,GB heap; the driver (6\,GB) ran on node~1. All jobs read and wrote a shared network folder. Clusters of one, two and four nodes ran the same script, and the single-node baseline ran DuckDB and Polars on one node of the same type, each query in a fresh process limited to the node's 16 cores, measured as in Section~IV.
+
+\textbf{Data.} To give the cluster a workload that strains one machine, I combined the two largest categories, Home and Kitchen and Clothing, Shoes and Jewelry: 59.2\,GB of review JSON and 29.8\,GB of metadata. The four-node cluster cleaned them with the rules of Section~III, now in Spark, in 37\,s for the reviews and 15\,s for the metadata, giving 132,083,996 reviews and 10,954,065 products, stored as 15.1\,GB of zstd Parquet. Nested subsets of 1, 3, 10, 33, 66 and 132 million reviews were drawn as before; the sizes of 33, 66 and 132 million make data and cluster size grow together for weak scaling.
+
+\textbf{Workload.} Besides Q1--Q6 I added a join of two large inputs, Q7, which joins every review to its author's statistics (mean rating and count over 132 million reviews) and reports the mean rating relative to the author's mean per year; unlike Q6, neither side can be copied to every node. For Q6 I forced three join strategies: a broadcast join that copies the product table to every executor, a sort-merge join that shuffles both sides by key, and Spark's own choice under adaptive query execution. The learning experiments reuse the Spark pipeline of Section~IV (100 iterations) on training sets of 1 to 122 million reviews, with 0.1\% of the hash range (122,110 reviews) reserved as test set, and add k-means~\cite{lloyd1982kmeans}: every user with at least three reviews is described by eight standardised features (log number of reviews, mean and standard deviation of the rating, log mean helpful votes, share of verified purchases, log mean text length, share of reviews with images and log active days), and $k$ is chosen by the silhouette coefficient~\cite{rousseeuw1987silhouettes} on a sample of 200,000 users. Queries report the median of three runs, learning one run; all 838 measurements completed.
+
+\subsection{Strong and weak scaling}
+
+\begin{table}[t]
+  \caption{Time (s) on all 132M reviews by cluster size, and single-node engines on one node of the same type}
+  \label{tab:cluster}
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}lrrrrr@{}}
+    \toprule
+    & \multicolumn{3}{c}{Spark} & \multicolumn{2}{c}{one node} \\
+    \cmidrule(lr){2-4}\cmidrule(l){5-6}
+    & 1 node & 2 nodes & 4 nodes & DuckDB & Polars \\
+    \midrule
+    Q1 & 0.30 & 0.16 & 0.15 & 0.22 & \textbf{0.10} \\
+    Q2 & 0.70 & 0.39 & 0.30 & 0.28 & \textbf{0.23} \\
+    Q3 & 9.36 & 4.36 & 2.91 & \textbf{1.41} & 2.16 \\
+    Q4 & 17.00 & 7.14 & 4.41 & \textbf{1.97} & 7.50 \\
+    Q5 & 15.08 & 7.29 & 4.47 & 4.43 & \textbf{3.16} \\
+    Q6 & 10.68 & 6.53 & 3.96 & \textbf{1.75} & 2.70 \\
+    Q7 & 17.34 & 7.71 & 4.77 & \textbf{3.43} & 5.65 \\
+    \midrule
+    LogReg, 122M & 815 & 237 & \textbf{142} & -- & -- \\
+    k-means, 13.5M users & 114 & 51 & \textbf{30} & -- & -- \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+
+
+On a real cluster, Spark scales well (Table~\ref{tab:cluster}). From one to four nodes, the heavy queries become 3.2 to 3.9 times faster (Q3 to Q7, except Q6 at 2.7), close to the ideal of four; the cheap queries Q1 and Q2 gain only 2.0 to 2.3 times, because at 0.15 to 0.3\,s their time consists mostly of planning and scheduling. Weak scaling is equally convincing: with 33 million reviews on one node, 66 million on two and 132 million on four, the time stays almost constant, with efficiencies between 0.81 and 1.30. Values above one mean that the one-node baseline is itself handicapped at 33 million reviews, for example by memory pressure, rather than that the cluster works miracles.
+
+Speed is not free, however. Measured in node-seconds, the product of time and nodes, the cluster never makes a query cheaper: Q4 costs 17.0 node-seconds on one node, 14.3 on two and 17.7 on four, and the cheap queries become up to twice as expensive. Adding nodes buys a shorter wait, not less work.
+
+\subsection{The single-node baseline}
+
+The decisive comparison is in the last two columns of Table~\ref{tab:cluster}. On the full 132 million reviews, DuckDB on \emph{one} node is faster than Spark on \emph{four} nodes on five of the seven queries: 2.1 times on Q3, 2.2 on Q4, 2.3 on Q6 and 1.4 on the large join Q7, and equal on Q5, where Polars is fastest; Spark wins only the trivial filter Q1. In node-seconds DuckDB is eight to nine times cheaper on Q3, Q4 and Q6. Polars, too, beats four Spark nodes on five queries; its weak spots are the exact distinct count Q4 and the large join Q7. Neither single-node engine ran out of memory, even though 15\,GB of Parquet expand to considerably more in memory: both process data in streamed vectors and spill when needed. This reproduces the argument of McSherry et al.~\cite{mcsherry2015cost} with measurements: up to at least 132 million records and 15\,GB of compressed data, a well-implemented single-node engine outperforms a four-node cluster, and the cluster's scalability matters only once the data no longer fits on one machine's disk and in its spill budget.
+
+\subsection{Join strategies}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/cluster_join.pdf}
+  \caption{Q6 on four nodes with the join strategy forced: time and data shuffled between executors.}
+  \label{fig:join}
+\end{figure}
+
+The textbook advice is to broadcast the smaller side of a join so that the larger side need not be shuffled. Here it backfires (Fig.~\ref{fig:join}). The broadcast join of Q6 moves far less data, 3\,MiB to 0.55\,GB against 0.3 to 1.9\,GB for the sort-merge join, but it is the slowest strategy at every size and cluster size: on all 132 million reviews it takes 25.5, 15.7 and 13.3\,s on one, two and four nodes against 11.1, 6.4 and 4.1\,s for sort-merge, and even on one million reviews it needs 8 to 10\,s. The ``small'' side is a table of 11 million products that the driver must collect, build into a hash table and send to every executor. Spark's adaptive execution chose correctly every time and matched the sort-merge join. The large join Q7 shuffles 8\,GB on the full data and still runs in 4.8\,s on four nodes, against 3.4\,s for DuckDB on one.
+
+\subsection{Learning on the cluster}
+
+\begin{table}[t]
+  \caption{User segments found by k-means ($k=7$) among 13.5M users with $\ge$3 reviews (cluster means)}
+  \label{tab:segments}
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{2.6pt}
+  \begin{tabular}{@{}lrrrrrr@{}}
+    \toprule
+    Segment & Users & Rev. & $\bar{r}$ & Verif. & Helpf. & Img. \\
+    \midrule
+    Satisfied, brief & 4.24M & 4.7 & 4.80 & 0.99 & 0.21 & 0.02 \\
+    Critical & 3.23M & 4.9 & 3.39 & 0.99 & 0.31 & 0.01 \\
+    Loyal regulars & 2.71M & 17.7 & 4.37 & 0.97 & 0.48 & 0.04 \\
+    Detailed, helpful & 1.00M & 8.3 & 4.02 & 0.95 & 6.01 & 0.09 \\
+    Critical with photos & 0.91M & 5.3 & 3.40 & 0.97 & 0.61 & 0.30 \\
+    Often unverified & 0.87M & 7.6 & 4.04 & 0.60 & 0.56 & 0.06 \\
+    Photo reviewers & 0.50M & 6.2 & 4.60 & 0.97 & 1.88 & 0.62 \\
+    \bottomrule
+  \end{tabular}
+  \vspace{2pt}
+
+  \raggedright\scriptsize Rev.: reviews per user; $\bar{r}$: mean rating; Verif.: share verified; Helpf.: mean helpful votes; Img.: share of reviews with images. Names are my interpretation.
+\end{table}
+
+Learning is where the cluster pays off (Fig.~\ref{fig:clusterml}). Logistic regression on all 122 million training reviews took 815\,s on one node, 237\,s on two and 142\,s on four. The step from one to two nodes is superlinear (3.4 times), most likely because two executors can keep the featurised data in memory, which one executor with a 28\,GB heap cannot, so that every iteration on one node re-reads part of it. On the single machine of Section~V, the same Spark pipeline made the system unresponsive at 15.7 million reviews and in-memory scikit-learn exceeded its memory limit; four nodes train on eight times more data in under two and a half minutes, and in weak scaling 30 million reviews on one node and 122 million on four take the same time. The test AUC is identical on one, two and four nodes (0.961 at 1 million to 0.944 at 122 million reviews): distribution changes the speed, not the model. The values also repeat the convergence pattern of Section~V, because every fit again stopped at 100 iterations.
+
+k-means on per-user features shows the same picture: on all 13.5 million users with at least three reviews it took 114\,s on one node and 30\,s on four (the one-node run chose $k=8$, the others $k=7$), with near-ideal weak scaling. The silhouette coefficient favoured seven clusters (0.365; eight on the one-node run, a near tie), a modest value that marks the segments as tendencies rather than sharply separated groups. They are nonetheless interpretable (Table~\ref{tab:segments}): a large group of satisfied users who write short five-star reviews, a similarly large group of critical users with mixed ratings, long-term regulars with almost 18 reviews each, a group whose long reviews collect most helpful votes, and smaller groups defined by photos or by unverified purchases.
+
+\subsection{A cloud database: PostgreSQL}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/cloud_db.pdf}
+  \caption{33M reviews: PostgreSQL~18 as a UCloud service, without and with B-tree indexes, versus DuckDB on Parquet on one node of the same type (median of three runs, log scale).}
+  \label{fig:clouddb}
+\end{figure}
+
+To compare with the managed relational database a cloud platform typically offers, I ran PostgreSQL~18~\cite{stonebraker1991postgres} as a separate UCloud job on the same machine type, with default settings (128\,MB shared buffers, 4\,MB work memory, two parallel workers per query), and loaded subsets of 1 to 33 million reviews with \texttt{COPY} from a client job on a private network. Each size was queried without and then with B-tree indexes on (year, rating), the user and the product key.
+
+Loading is the first cost. Loading took 18, 22, 45 and 151\,s for 1, 3, 10 and 33 million reviews, and indexing 8 to 57\,s more; and grew from 3.8\,GB of Parquet to 10.6\,GB as a table and 12.6\,GB with indexes, a factor of 2.8 to 3.3. The load also failed at first, because some review texts contain a NUL byte, which PostgreSQL's text type cannot store; DuckDB, Polars and Spark had processed the same values without complaint, so the data had to be cleaned once more for the database.
+
+The queries are slower still (Fig.~\ref{fig:clouddb}). On 33 million reviews, PostgreSQL is 16 to 90 times slower than DuckDB reading Parquet on one node of the same type: 37\,s against 0.56\,s for the top users Q3 and 68\,s against 0.74\,s for the distinct count Q4. It is even slower on 33 million reviews than DuckDB on all 132 million (1.4 and 2.0\,s) and than Spark on one node at 132 million (9.4 and 17\,s). Indexes did not help. Q1 to Q6 aggregate over most of the table, so the planner scans it either way; only the join Q6 gained at three million reviews (4.5 to 3.6\,s), while at 10 million most queries became slower with indexes, for example Q4 from 22 to 31\,s, presumably because the indexes compete for the small default cache. A row store reads every column of every row it scans, the price that columnar formats avoid~\cite{abadi2008column}, and a default configuration does not use the machine's 48\,GB. Tuning would narrow the gap, but hardly close one to two orders of magnitude. PostgreSQL remains the right tool for transactions and point lookups; as an analytical back end for this workload, a columnar engine over Parquet is faster, smaller and needs no loading step.
+
+% ----------------------------------------------------------------------------
+\section{Discussion}
+
+On a single machine with 24\,GB of memory, the impact of the decisions I studied can be ranked. The storage format comes first (Parquet: 6 to 14 times faster than CSV) together with doing less work (lazy evaluation, projection and pre-aggregation: up to 73 times). The choice of a modern engine follows (Polars or DuckDB instead of pandas: 6 to 12 times), then parallelism (2 to 4 times on 16 threads). Distribution comes last: local Spark was slower than the single-node engines at every size, and on a real cluster of four 16-core nodes, where Spark scaled almost linearly, DuckDB on one node of the same hardware was still faster on most queries and eight to nine times cheaper in node-seconds. This mirrors McSherry et al.'s~\cite{mcsherry2015cost} observation that a scalable system must first beat a good single-machine baseline.
+
+This does not make Spark the wrong tool. The cluster experiments show where it earns its place: iterative learning on data that exceeds one machine's memory, where logistic regression on 122 million reviews took 142\,s on four nodes and the single machine had failed at 15.7 million, and workloads whose time must shrink at any price, since Spark's near-linear scaling turns more nodes into proportionally shorter waits. The price is paid in node-seconds, in a fixed overhead per job, and in tuning decisions about executors, heap size, join strategy and iterations that the single-node tools did not require. A cloud database is no shortcut either: the row-oriented PostgreSQL server had to load and clean the data before it could answer, and then answered 16 to 90 times more slowly than DuckDB reading Parquet in place.
+
+For practitioners with similar data, the results suggest storing data as zstd-compressed Parquet, analysing it with Polars or DuckDB, using streaming or out-of-core algorithms once training data exceeds memory, moving to a cluster for training once a single machine runs out of memory or time, sizing that cluster by node-seconds rather than by speed alone, and building dashboards on pre-aggregated data with server-side rasterisation of large point sets.
+
+\textbf{Threats to validity.} All experiments ran on one machine, on one category of one data set, inside a WSL2 virtual machine rather than on native Linux, with the data on an external USB SSD; I/O-bound results would differ on an internal NVMe drive. The page cache was warm after the first repetition, the engine results are medians of three runs and the training results single runs. I used default configurations plus the documented tuning; other settings, such as tuned Spark executors or Dask's distributed scheduler, could change the rankings. The render benchmark used software WebGL. Spark's memory figures reflect its heap size rather than its needs, and Spark ran in local mode. Finally, scikit-learn and Spark hash features differently, so their models are equivalent but not identical. The cluster experiments ran on shared cloud hosts, where other tenants may have affected the timings; the data lay on a shared network folder rather than on local disks; the learning runs were single runs; Spark was tuned only in executor size and PostgreSQL not at all, and k-means chose eight clusters on one node but seven on two and four. The cluster used a different data set (132 million reviews from two categories) than the single machine, so its results are compared within the cluster study, not with Section~V.
+
+Running the experiments also produced practical lessons. The original download links of the data set no longer worked, so I used the authors' mirror on Hugging Face. The virtual machine crashed twice while writing the subsets, because its swap file and the host's page file lay on a nearly full system drive, and one crash left a truncated Parquet file that had to be regenerated. The cloud added its own lessons. Inside a UCloud container, the usual tools report the whole physical host (248 cores and 755\,GB), not the job's 16 cores and 44\,GB, so executor sizes had to be derived from the container's control-group limits. Multi-node jobs in batch mode ended as soon as the worker nodes had started, so the experiments were run from a terminal on the master node; reusing a cached software environment left the data folder unmounted; and one PostgreSQL load failed on a NUL byte. These are mundane issues, but they shape what ``processing at scale'' means in practice, on a personal computer as on a cluster.
+
+% ----------------------------------------------------------------------------
+\section{Conclusion}
+
+I built a correctness-checked pipeline over 17.2 million Amazon reviews and measured engines, storage layouts, optimisations, visualisation libraries and learning strategies on a single machine. Polars and DuckDB answered every query on the full data in under two seconds and an order of magnitude faster than pandas (RQ1). Parquet reduced storage 2.6-fold and scan times 6- to 14-fold, while partitioning helped only engines that prune (RQ2). Lazy evaluation, projection and pre-aggregation gave the largest speed-ups, up to 73-fold, and threads at most fourfold (RQ3). Beyond about $10^5$ points, only server-side rasterisation kept rendering interactive (RQ4). In-memory training hit the memory limit, streamed SGD trained on all data in 2\,GB at the same accuracy, and local Spark struggled with both memory and convergence (RQ5). On a cluster with 132 million reviews, Spark scaled 3.2 to 3.9 times from one to four nodes, yet one node running DuckDB stayed faster and far cheaper on the queries, while distributed training and k-means were where the cluster paid off; a PostgreSQL server was 16 to 90 times slower than DuckDB on Parquet, and indexes did not help (RQ6).
+
+Future work should extend the cluster study to all 571 million reviews and more nodes, to find the size at which a single node can no longer keep up; compare columnar cloud warehouses with the row-oriented database tested here; measure rendering on a GPU; and tune Spark's optimiser or try alternative solvers. The code, including the scripts that reproduce every figure, available at \url{https://github.com/Nikozzh/SDU-BD-ML-project6}.
+
+% ----------------------------------------------------------------------------
+\section*{Declaration of AI Use}
+% Adjust to the format your course requires; keep it accurate.
+Generative AI (Anthropic's Claude) was used in this project to help design and write the benchmark code, to diagnose problems during the experiments, and to draft the text of this report. I defined the project, ran all experiments on my own computer and on UCloud, made the methodological decisions, checked the results against the raw measurements, and edited and approved the final text. All numbers in this report come from the measurements produced by the accompanying code.
+
+% ----------------------------------------------------------------------------
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\end{document}

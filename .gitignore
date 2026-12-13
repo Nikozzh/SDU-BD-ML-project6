@@ -1,0 +1,12 @@
+data/
+__pycache__/
+*.pyc
+spark-warehouse/
+metastore_db/
+derby.log
+.ipynb_checkpoints/
+report/*.aux
+report/*.log
+report/*.out
+report/*.bbl
+report/*.blg

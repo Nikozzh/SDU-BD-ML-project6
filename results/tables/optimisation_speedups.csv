@@ -1,0 +1,19 @@
+strategy,case,baseline_s,optimised_s,speedup
+Lazy scan instead of eager read (Polars),Q1,1.8074,0.0247,73.1741
+Lazy scan instead of eager read (Polars),Q2,1.5258,0.0713,21.3997
+Lazy scan instead of eager read (Polars),Q3,2.1849,1.0413,2.0982
+Column projection (Pandas),Q1,2.7803,0.2117,13.1332
+Column projection (Pandas),Q2,2.8496,0.7345,3.8796
+Column projection (Pandas),Q3,11.152,9.6125,1.1602
+Parquet instead of CSV (Q2),Pandas,4.6267,0.7345,6.2991
+Parquet instead of CSV (Q2),Polars,1.0231,0.0713,14.3492
+Parquet instead of CSV (Q2),DuckDB,0.9192,0.0688,13.3605
+Parquet instead of CSV (Q2),Dask,5.9749,0.4662,12.8162
+Parquet instead of CSV (Q2),PySpark,5.259,2.3236,2.2633
+Partition pruning (Q1),Pandas,0.2117,0.3192,0.6632
+Partition pruning (Q1),Polars,0.0247,0.0132,1.8712
+Partition pruning (Q1),DuckDB,0.0517,0.0316,1.6361
+Partition pruning (Q1),Dask,0.304,0.4906,0.6196
+Partition pruning (Q1),PySpark,1.692,1.3868,1.2201
+"Caching featurised data (Spark, 4-model sweep)",2.78M rows,295.6986,221.266,1.3364
+Pre-aggregated cube (dashboard query),DuckDB,0.085,0.0021,39.5736

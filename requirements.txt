@@ -1,0 +1,15 @@
+pandas>=2.2
+pyarrow>=16
+polars>=1.0
+duckdb>=1.0
+dask[dataframe]>=2024.8
+pyspark>=3.5        # needs a JDK (17 or 21) on PATH
+psutil
+plotly>=5.20
+bokeh>=3.4
+holoviews>=1.19
+datashader>=0.16
+matplotlib>=3.8
+playwright          # optional: browser render timing (python -m playwright install chromium)
+tabulate            # markdown tables in results/summary.md
+scikit-learn>=1.5

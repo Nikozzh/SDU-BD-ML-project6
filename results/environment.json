@@ -1,0 +1,20 @@
+{
+  "cpu": "13th Gen Intel(R) Core(TM) i5-13400F",
+  "logical_cores": 16,
+  "physical_cores": 8,
+  "ram_gb": 23.5,
+  "os": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "python": "3.12.3",
+  "libraries": {
+    "pandas": "3.1.1",
+    "polars": "2.2.0",
+    "duckdb": "2.0.1",
+    "dask": "2026.11.0",
+    "pyspark": "4.3.0",
+    "pyarrow": "26.0.1",
+    "plotly": "7.2.0",
+    "bokeh": "3.10.2",
+    "holoviews": "1.23.2",
+    "datashader": "0.19.1"
+  }
+}

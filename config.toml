@@ -1,0 +1,43 @@
+# Project 6 - Exploring Data Processing at Scale
+# All paths are relative to the project root.
+
+[data]
+# Amazon Reviews 2023 category (or several; they are concatenated).
+# Sizes (#ratings): Video_Games 4.6M | Software 4.9M | Movies_and_TV 17.3M |
+# Cell_Phones_and_Accessories 20.8M | Books 29.5M | Electronics 43.9M | Home_and_Kitchen 67.4M
+categories = ["Home_and_Kitchen"]
+root = "data"            # data, results and figures folders; relative paths are from the project root
+results = "results"
+figures = "figures"
+dedupe = true            # drop repeated (user_id, asin, timestamp) rows while cleaning
+
+[scales]
+# Target row counts of the nested subsets. Anything above the dataset size is skipped;
+# the full dataset is always added as the last scale.
+rows = [100_000, 300_000, 1_000_000, 3_000_000, 10_000_000, 30_000_000]
+
+[bench]
+repeats = 3
+timeout_s = 600          # a run slower than this is recorded as "timeout"
+mem_cap_frac = 0.80      # a run whose process tree exceeds this share of RAM is killed -> "oom"
+engines = ["pandas", "polars", "duckdb", "dask", "spark"]
+spark_driver_memory = "" # e.g. "8g"; empty = 40 % of physical RAM
+
+[ml]
+# Sentiment model: positive (4-5 stars) vs negative (1-2 stars); 3-star reviews are left out.
+# Model: TF-IDF on hashed unigrams + L2-regularised logistic regression, in every trainer.
+trainers = ["sklearn", "sgd_stream", "spark", "spark_grid_nocache", "spark_grid_cache"]
+test_rows = 100_000       # fixed held-out test set, never part of any training subset
+num_features = 262_144    # 2^18 hash buckets
+reg_param = 1e-6          # lambda, Spark's convention: mean log-loss + lambda/2 * ||w||^2
+grid = [1e-7, 1e-6, 1e-5, 1e-4]   # lambdas tried by ml.tune (validation set) and by the caching experiment
+tune_rows = 1_000_000     # training-set size used to tune lambda and for the convergence experiment
+convergence_iters = [25, 50, 100, 200, 400]
+max_iter = 100            # Spark LogisticRegression iteration budget (see ml.convergence)
+sklearn_max_iter = 1000   # scikit-learn stops at its own tolerance; this is only a safety cap
+sgd_batch_rows = 100_000
+sgd_epochs = 2
+repeats = 1               # training runs on large sets are long: one run each
+repeats_small = 3         # ... but sets up to repeats_small_max_rows are repeated to show the spread
+repeats_small_max_rows = 3_000_000
+timeout_s = 3600

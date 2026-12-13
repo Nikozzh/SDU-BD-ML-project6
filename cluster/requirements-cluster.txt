@@ -1,0 +1,9 @@
+pyarrow
+pandas
+numpy
+psutil
+duckdb
+polars
+scikit-learn
+matplotlib
+psycopg[binary]
