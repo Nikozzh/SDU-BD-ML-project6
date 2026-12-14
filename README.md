@@ -253,6 +253,9 @@ fetch it.
 
 ## Use of AI
 
-Generative AI (Anthropic's Claude) helped design the experiments, write the benchmark code,
-diagnose problems and draft the report text. I defined the project, ran all experiments,
-checked the results against the raw measurements and approved the final text.
+Generative AI (Anthropic's Claude Opus 5.5) was used in November and December 2026 to discuss the
+experiment design, implement the code for the experiments I specified, diagnose failures during
+the runs, compute the statistics and figures, suggest related work and draft the report and slides.
+I chose the project, data set and research direction, ran, tested and debugged every experiment on
+my own computer and on UCloud, and checked the results and the text. The full declaration is at
+the end of the report.
