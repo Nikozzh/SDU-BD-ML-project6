@@ -255,7 +255,7 @@ fetch it.
 
 Generative AI (Anthropic's Claude Opus 5.5) was used in November and December 2026 to discuss the
 experiment design, implement the code for the experiments I specified, diagnose failures during
-the runs, compute the statistics and figures, suggest related work and draft the report and slides.
+the runs, compute the statistics and figures, suggest related work and draft the report.
 I chose the project, data set and research direction, ran, tested and debugged every experiment on
 my own computer and on UCloud, and checked the results and the text. The full declaration is at
 the end of the report.
