@@ -253,9 +253,12 @@ fetch it.
 
 ## Use of AI
 
-Generative AI (Anthropic's Claude Opus 5.5) was used in November and December 2026 to discuss the
-experiment design, implement the code for the experiments I specified, diagnose failures during
-the runs, compute the statistics and figures, suggest related work and draft the report.
-I chose the project, data set and research direction, ran, tested and debugged every experiment on
-my own computer and on UCloud, and checked the results and the text. The full declaration is at
-the end of the report.
+Claude (Anthropic; Claude Opus 5.5) was used for the following:
+
+- **Code:** implemented the code in this repository for the experiments I specified; I ran, tested and debugged it on my own computer and on UCloud.
+- **Planning and setup:** helped plan the experiments, guided the UCloud setup and diagnosed failures during the runs.
+- **Results:** computed the statistics and produced the figures and tables from the raw measurement files.
+- **References:** suggested related work and placed the citations, each of which I read and checked against the claim it supports.
+- **Writing:** drafted the structure and text of the report, which I reviewed and corrected.
+
+I chose the project and the data set, ran all experiments on my own computer and on UCloud, checked and interpreted the results, and am responsible for the content of the report.
